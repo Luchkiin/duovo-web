@@ -381,6 +381,18 @@ def support(lang):
     return layout(lang, "support", t["title"], t["description"], body)
 
 
+def favicon():
+    """The rings from the app icon without its plate, filling the square: Google shows the icon small inside a white
+    circle of its own, so a plate and its margins leave the rings unreadable. White left ring on dark browser tabs."""
+    left, right = re.findall(r"<path.*?/>", (SRC / "logos/app-icon-small-light.svg").read_text())
+    return f"""<svg width="96" height="96" viewBox="11.5 11.5 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<style>.ink {{ stroke: #000000 }} @media (prefers-color-scheme: dark) {{ .ink {{ stroke: #FFFFFF }} }}</style>
+{left.replace('stroke="black"', 'class="ink" stroke="black"')}
+{right}
+</svg>
+"""
+
+
 def not_found():
     """GitHub Pages shows /404.html for any missing address, at any depth, so every path here starts at the site root.
     One page for both languages: GitHub can't pick one by address."""
@@ -446,7 +458,7 @@ if RELEASE:
     (OUT / "404.html").write_text(not_found())
 shutil.copytree(ASSETS, OUT / "assets", ignore=shutil.ignore_patterns(".DS_Store"))
 (OUT / "assets/img").mkdir(exist_ok=True)
-shutil.copy(SRC / "logos/app-icon-small-light.svg", OUT / "assets/img/icon.svg")
+(OUT / "assets/img/icon.svg").write_text(favicon())
 
 if RELEASE:
     (OUT / "CNAME").write_text(DOMAIN + "\n")

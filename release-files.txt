@@ -8,7 +8,7 @@ fcec7e4e8afcbcac1307aab4ed9c15696ba3b81598ada2b03ce4682251ebfd0b    17350  asset
 129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521     4405  assets/fonts/InstrumentSerif-OFL.txt
 071195d8806e226faeee60259c28ca67b458227af5195a73f5cfcab06e3003bc     4384  assets/fonts/Onest-OFL.txt
 966c5c29b4755da84b6854d5c21dd4eaa2420225d0e9874de602de176d4a9f31   193056  assets/fonts/Onest-Variable.ttf
-2a4d6f124672093b222015998783fe437911a65565c60cb67a6488dcd993cca8      567  assets/img/icon.svg
+24bd5af6ac557b8dbb0cad6cdd96b7a41a2e2dadb8e9c75d4350d4cd87dcd6da      540  assets/img/icon.svg
 828f1a9a4534b66e9285de6659a18325b97584f9d4a98539a3b25d72b38df391     5087  assets/share/apple-touch-icon.png
 6d79ef8bc4574c29131684458fe32671d7dfd142ef04f017f347d3ef0f614e25    97848  assets/share/duovo-en.png
 36c8eb60d9edd095a0658f8eb724fea4973193df6d9fe9b9cbd9aa0919afc003    93642  assets/share/duovo-sv.png
