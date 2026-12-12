@@ -36,6 +36,10 @@
   --sage-soft: #DDE5DC;
   --clay-icon: #7A4F2F;
   --clay-soft: #EEDFD0;
+  --sky-icon: #3D5970;
+  --sky-soft: #DCE5EC;
+  --rose-icon: #7A3D4D;
+  --rose-soft: #ECDADE;
   --progress-track: #EBE7DF;
   --tick: #FFFFFF;
   --warning: #C7986B;
@@ -68,6 +72,10 @@
     --sage-soft: #293329;
     --clay-icon: #E8D4C5;
     --clay-soft: #3A2B1F;
+    --sky-icon: #D3DFE9;
+    --sky-soft: #1E2933;
+    --rose-icon: #E8CED5;
+    --rose-soft: #362329;
     --progress-track: #373530;
     --tick: #000000;
     --warning-soft: #352A1B;
@@ -247,6 +255,8 @@ h1 .serif { font-size: 1.12em; line-height: 0.9; }
 .tile svg { width: 22px; height: 22px; }
 .tile--sage { background: var(--sage-soft); color: var(--sage-ink); }
 .tile--clay { background: var(--clay-soft); color: var(--clay-icon); }
+.tile--sky { background: var(--sky-soft); color: var(--sky-icon); }
+.tile--rose { background: var(--rose-soft); color: var(--rose-icon); }
 
 .card-title { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
 .card-sub { font-size: 0.875rem; color: var(--secondary-text); }

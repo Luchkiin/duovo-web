@@ -1,6 +1,6 @@
 # Duovo – webbplats
 
-Statisk webbplats för duovo.app på svenska och engelska. Den här mappen är ett lokalt utkast: den är inte publicerad, inte ett Git-repo och inte kopplad till någon domän.
+Statisk webbplats för duovo.app på svenska och engelska. GitHub Pages publicerar `docs/` från `main` på https://duovo.app/. En push till `main` uppdaterar alltså den publika sidan.
 
 **Första versionen innehåller bara startsidan** (`/` och `/en/`). Integritet (`/integritet/`, `/en/privacy/`) och support (`/support/`, `/en/support/`) finns bara som lokala utkast tills deras underlag är klart.
 
@@ -41,6 +41,6 @@ Sidorna har inga formulär, ingen analys, inga cookies och inga externa anrop.
 
 ## Regler för texten
 
-Startsidan beskriver bara funktioner som är byggda: inköpslistor, packlistor med uppsättningar och ångra. Den nämner inte delning, synk, live-läge eller hushåll förrän de är verifierade. Det finns ingen nedladdningslänk och ingen väntelista.
+Startsidan beskriver bara funktioner som är byggda och provade på telefon: inköpslistor, packlistor med uppsättningar, resor, sysslor, delning av listor med kod, synk och ångra. Den nämner inte aktivitet, delade resor, live-läge eller hushåll förrän de är det för alla användare. Det finns ingen nedladdningslänk och ingen väntelista.
 
 Integritet och support är utkast och ligger bara lokalt (`drafts/pages.py`). I utkasten står delar utan beslut som `[[...]]`, och passager som måste anpassas eller verifieras som `{{launch|...}}` och `{{verify|...}}`. Båda visas gult i `preview/`. `--release` bygger bara sidorna i `RELEASE_PAGES` och vägrar om någon av dem har sådana kvar.
