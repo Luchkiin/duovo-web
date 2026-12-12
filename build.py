@@ -4,7 +4,7 @@
                                 support need drafts/pages.py, which is gitignored and never in the repo):
                                 undecided parts are highlighted and a draft banner is shown
     python3 build.py --release  the pages in RELEASE_PAGES only, in docs/ (what GitHub Pages publishes),
-                                without draft banner or links to unreleased pages; refuses to build while
+                                plus 404.html, without draft banner or links to unreleased pages; refuses to build while
                                 any of those pages has an undecided part. Writes release-files.txt.
 """
 import hashlib, html, pathlib, re, shutil, sys
@@ -58,6 +58,13 @@ UI = {
                launch="Adjust to the version that is released", verify="Intended behaviour – verify before publishing"),
 }
 
+# Link previews (iMessage, WhatsApp, Slack …). The images are made by tools/share-images.py from the built start page.
+SHARE_ALT = {
+    "sv": "Duovo: Lite mer ordning i vardagen. Listor för inköp, packning, resor och sysslor.",
+    "en": "Duovo: A little more order in everyday life. Lists for groceries, packing, trips and chores.",
+}
+LOCALE = {"sv": "sv_SE", "en": "en_GB"}
+
 CONTACT = "hej@duovo.app"  # decided 2026-10-29; forwarding verified with a delivery test (planning/Kontaktadress.md)
 CONTACT_LINK = f'<a href="mailto:{CONTACT}">{CONTACT}</a>'
 
@@ -66,7 +73,7 @@ CONTACT_LINK = f'<a href="mailto:{CONTACT}">{CONTACT}</a>'
 HOME = {
     "sv": dict(
         title="Duovo – listor för vardagen",
-        description="Duovo är en app för delade listor: inköp, packning, resor och sysslor. Appen är under utveckling.",
+        description="Duovo är en app med listor för inköp, packning, resor och sysslor. Appen är under utveckling.",
         status="Under utveckling",
         h1='Lite mer <span class="serif">ordning</span> i vardagen.',
         lede="Duovo samlar inköp, packning, resor och sysslor på ett ställe, för dig och dem du delar vardagen med. Lugnt, snabbt och utan tjafs.",
@@ -98,7 +105,7 @@ HOME = {
     ),
     "en": dict(
         title="Duovo – lists for everyday life",
-        description="Duovo is an app for shared lists: groceries, packing, trips and chores. The app is in development.",
+        description="Duovo is an app with lists for groceries, packing, trips and chores. The app is in development.",
         status="In development",
         h1='A little more <span class="serif">order</span> in everyday life.',
         lede="Duovo keeps groceries, packing, trips and chores in one place, for you and the people you share everyday life with. Calm, fast, no clutter.",
@@ -208,7 +215,21 @@ def layout(lang, key, title, description, body):
   <meta name="theme-color" content="#13120E" media="(prefers-color-scheme: dark)">
   <link rel="alternate" hreflang="sv" href="https://duovo.app/{PATHS['sv'][key]}">
   <link rel="alternate" hreflang="en" href="https://duovo.app/{PATHS['en'][key]}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Duovo">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{description}">
+  <meta property="og:url" content="https://{DOMAIN}/{PATHS[lang][key]}">
+  <meta property="og:locale" content="{LOCALE[lang]}">
+  <meta property="og:locale:alternate" content="{LOCALE[other]}">
+  <meta property="og:image" content="https://{DOMAIN}/assets/share/duovo-{lang}.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{SHARE_ALT[lang]}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{root}assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{root}assets/share/apple-touch-icon.png">
   <link rel="preload" href="{root}assets/fonts/Onest-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{root}assets/site.css">
 </head>
@@ -360,6 +381,44 @@ def support(lang):
     return layout(lang, "support", t["title"], t["description"], body)
 
 
+def not_found():
+    """GitHub Pages shows /404.html for any missing address, at any depth, so every path here starts at the site root.
+    One page for both languages: GitHub can't pick one by address."""
+    return f"""<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sidan finns inte – Duovo</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F4F1EB" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13120E" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="Duovo">{LOGO}</a>
+    </div>
+  </header>
+
+  <main class="not-found">
+    <div class="wrap">
+      <h1>Sidan finns <span class="serif">inte.</span></h1>
+      <p class="lede">Adressen kan vara fel, eller så har sidan flyttat.</p>
+      <p><a class="lang" href="/">Till startsidan</a></p>
+      <div class="not-found-other" lang="en">
+        <p>This page doesn't exist. The address may be wrong, or the page has moved.</p>
+        <p><a class="lang" href="/en/">Go to the start page</a></p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+"""
+
+
 RENDER = {"home": home, "privacy": privacy, "support": support}
 pages = {}
 for lang in ("sv", "en"):
@@ -383,6 +442,8 @@ for path, text in pages.items():
     target = OUT / path / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text)
+if RELEASE:
+    (OUT / "404.html").write_text(not_found())
 shutil.copytree(ASSETS, OUT / "assets", ignore=shutil.ignore_patterns(".DS_Store"))
 (OUT / "assets/img").mkdir(exist_ok=True)
 shutil.copy(SRC / "logos/app-icon-small-light.svg", OUT / "assets/img/icon.svg")

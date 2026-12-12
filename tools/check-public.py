@@ -54,11 +54,18 @@ for page in sorted(DOCS.rglob("*.html")):
         parts = urlsplit(ref)
         if parts.scheme or ref.startswith(("#", "mailto:")):
             continue
-        target = (page.parent / parts.path).resolve()
+        # "/x" starts at the site root (404.html needs that, since it is shown at any depth).
+        base = DOCS / parts.path.lstrip("/") if parts.path.startswith("/") else page.parent / parts.path
+        target = base.resolve()
         if target.is_dir():
             target = target / "index.html"
         if not target.is_file() or DOCS.resolve() not in target.parents:
             failures.append(f"broken or outside link in docs/{page.relative_to(DOCS)}: {ref}")
+
+    # Link-preview images use full addresses, so check them separately.
+    for ref in re.findall(r'<meta property="og:image" content="https://duovo\.app/([^"]+)"', text):
+        if not (DOCS / ref).is_file():
+            failures.append(f"missing link-preview image in docs/{page.relative_to(DOCS)}: {ref}")
 
 print(f"GitHub Pages would publish {len(actual)} files from docs/ (exact list with SHA-256 in release-files.txt):")
 for path, (_, size) in actual.items():

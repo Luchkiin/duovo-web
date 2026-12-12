@@ -369,6 +369,13 @@ h1 .serif { font-size: 1.12em; line-height: 0.9; }
 .status-card h2 { margin-bottom: 16px; }
 .status-card p { margin: 0; max-width: 34em; color: var(--ink-2); font-size: 1.125rem; }
 
+/* ── Sidan finns inte (404.html) ──────────── */
+
+.not-found .wrap { padding-top: 56px; padding-bottom: 96px; }
+.not-found .lede { margin-bottom: 28px; }
+.not-found-other { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line-2); color: var(--ink-2); }
+.not-found-other p { margin: 0 0 20px; }
+
 /* ── Sidfot ───────────────────────────────── */
 
 .site-footer { border-top: 1px solid var(--line-2); }
