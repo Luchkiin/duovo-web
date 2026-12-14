@@ -5,7 +5,10 @@
 Run it when the headline, the example cards, the colours or the logo change. The headline, cards and logotype are
 taken from the built pages in docs/, so the images match the site. The last build copies the result into docs/.
 
-Output: assets/share/duovo-sv.png and duovo-en.png (1200 x 630), assets/share/apple-touch-icon.png (180 x 180).
+The invite cards (U11) are drawn here: the logotype, the headline and the icon for a list or a trip. The same
+picture is shown for every invite, so it has no name and no code.
+
+Output: assets/share/duovo-sv.png and duovo-en.png, invite-join-*.png and invite-trip-*.png (1200 x 630), assets/share/apple-touch-icon.png (180 x 180).
 Chrome runs with an empty temporary profile and only opens files from this folder.
 """
 import pathlib, re, struct, subprocess, sys, tempfile
@@ -59,6 +62,28 @@ for lang, path in (("sv", "index.html"), ("en", "en/index.html")):
     shoot(f"duovo-{lang}.png", 1200, 630, f"""<!doctype html><html lang="{lang}"><meta charset="utf-8">
 <link rel="stylesheet" href="{(DOCS / 'assets/site.css').as_uri()}"><style>{CSS}</style>
 <div class="share"><div class="text">{logo}{h1}<p>{LINE[lang]}</p></div>{cards}</div></html>""")
+
+# The invite cards: one for lists and one for trips, in both languages (LK-5, LK-6).
+INVITE_CSS = """
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+.share { width: 1200px; height: 630px; padding: 72px; display: flex; flex-direction: column; }
+.share .logo svg { width: 190px; }
+.share h1 { margin-top: auto; font-size: 92px; max-width: 1000px; }
+.share .tile { width: 112px; height: 112px; border-radius: 32px; margin-left: auto; }
+.share .tile svg { width: 60px; height: 60px; }
+.share .top { display: flex; align-items: center; }
+"""
+INVITE = {("join", "sv"): ("j/", 'Du är <span class="serif">inbjuden</span> till en delad lista'),
+          ("join", "en"): ("en/j/", 'You\'re <span class="serif">invited</span> to a shared list'),
+          ("trip", "sv"): ("r/", 'Du är <span class="serif">inbjuden</span> till en delad resa'),
+          ("trip", "en"): ("en/r/", 'You\'re <span class="serif">invited</span> to a shared trip')}
+for (key, lang), (path, headline) in INVITE.items():
+    logo = one(r'<a class="logo".*?</a>', (DOCS / path / "index.html").read_text())
+    name, tint = ("Share", "sage") if key == "join" else ("Itinerary", "sky")
+    icon = (ROOT / f"source/icons/{name}.svg").read_text().replace('"black"', '"currentColor"')
+    shoot(f"invite-{key}-{lang}.png", 1200, 630, f"""<!doctype html><html lang="{lang}"><meta charset="utf-8">
+<link rel="stylesheet" href="{(DOCS / 'assets/site.css').as_uri()}"><style>{INVITE_CSS}</style>
+<div class="share"><div class="top">{logo}<span class="tile tile--{tint}">{icon}</span></div><h1>{headline}</h1></div></html>""")
 
 # iOS rounds the corners itself, so the icon fills the whole square: no rounded corners and no outline.
 # The rings are the app's own icon layers; right below left, as in AppIcon.icon.

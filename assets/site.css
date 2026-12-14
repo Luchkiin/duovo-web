@@ -369,6 +369,61 @@ h1 .serif { font-size: 1.12em; line-height: 0.9; }
 .status-card h2 { margin-bottom: 16px; }
 .status-card p { margin: 0; max-width: 34em; color: var(--ink-2); font-size: 1.125rem; }
 
+/* ── Inbjudan (U11): kodrutorna som i appens kodkort ── */
+
+.invite .wrap { max-width: calc(560px + 2 * var(--gutter)); padding-top: 24px; padding-bottom: 96px; }
+.invite h1 { font-size: clamp(2.5rem, 9vw, 3.5rem); }
+.invite .lede { margin-top: 16px; }
+.invite-card {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px solid var(--line-2);
+  border-radius: 26px;
+  background: linear-gradient(120deg, var(--sage-soft), var(--bg-2));
+}
+.invite-card .section-label { margin: 0 0 8px; font-size: 0.75rem; color: var(--ink-2); }
+.code-boxes { display: flex; align-items: center; gap: clamp(4px, 1.6vw, 8px); margin: 0 0 20px; }
+.code-box {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 56px;
+  padding: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: clamp(1.375rem, 6vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.code-dash { flex: none; width: 10px; height: 2px; border-radius: 1px; background: var(--secondary-text); }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.button svg { flex: none; width: 20px; height: 20px; }
+.button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.invite-missing { margin: 32px 0 0; padding: 16px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink-2); }
+.invite [hidden] { display: none; }
+.invite-how { margin: 40px 0 12px; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; }
+.invite-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.invite-steps li { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; counter-increment: step; }
+.invite-steps li + li { border-top: 1px solid var(--line-2); }
+.invite-steps li::before { content: counter(step) "."; flex: none; min-width: 1.25em; color: var(--secondary-text); font-weight: 600; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* ── Sidan finns inte (404.html) ──────────── */
 
 .not-found .wrap { padding-top: 56px; padding-bottom: 96px; }

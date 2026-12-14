@@ -9,10 +9,12 @@
 4. If the folder is a Git repository: every tracked file is on the allow list, and nothing internal
    (preview/, drafts/, planning/, REVIEW.md, the Google profile picture, config, logs) is tracked.
    In a public repository every tracked file is public, including its history.
+5. If there is an invite page, Apple's file is there too, is valid JSON and names one app and exactly the invite addresses.
+   A build without it would silently stop the links from opening the app.
 Exits with 0 only when everything, including tracked files, was checked and passed; 1 if anything fails;
 2 if docs/ passed but there is no Git repository, so tracked files were not checked.
 """
-import hashlib, pathlib, re, subprocess, sys
+import hashlib, json, pathlib, re, subprocess, sys
 from urllib.parse import urlsplit
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -66,6 +68,26 @@ for page in sorted(DOCS.rglob("*.html")):
     for ref in re.findall(r'<meta property="og:image" content="https://duovo\.app/([^"]+)"', text):
         if not (DOCS / ref).is_file():
             failures.append(f"missing link-preview image in docs/{page.relative_to(DOCS)}: {ref}")
+
+# 5. Apple's file (U11)
+INVITE_PAGES = {"/j/", "/en/j/", "/r/", "/en/r/"}
+AASA = DOCS / ".well-known/apple-app-site-association"
+present = {a for a in INVITE_PAGES if (DOCS / a.strip("/") / "index.html").is_file()}
+if present or AASA.exists():
+    try:
+        details = json.loads(AASA.read_text())["applinks"]["details"]
+        addresses = {c["/"] for c in details[0]["components"]}
+        if len(details) != 1 or len(details[0]["appIDs"]) != 1 or not re.fullmatch(r"[A-Z0-9]{10}\.com\.duovo\.Duovo", details[0]["appIDs"][0]):
+            failures.append("Apple's file doesn't name exactly the Duovo app")
+        if addresses != INVITE_PAGES | {a.rstrip("/") for a in INVITE_PAGES}:
+            failures.append(f"Apple's file opens other addresses than the invite pages: {sorted(addresses)}")
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+        failures.append(f"Apple's file for the invite links is missing or broken: {type(error).__name__}")
+    if not {"/j/", "/en/j/"} <= present:
+        failures.append("Apple's file is there but the invite pages for lists are not")
+    for address in sorted(present):
+        if 'name="robots" content="noindex"' not in (DOCS / address.strip("/") / "index.html").read_text():
+            failures.append(f"invite page open to search engines: {address}")
 
 print(f"GitHub Pages would publish {len(actual)} files from docs/ (exact list with SHA-256 in release-files.txt):")
 for path, (_, size) in actual.items():

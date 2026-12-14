@@ -4,10 +4,10 @@
                                 support need drafts/pages.py, which is gitignored and never in the repo):
                                 undecided parts are highlighted and a draft banner is shown
     python3 build.py --release  the pages in RELEASE_PAGES only, in docs/ (what GitHub Pages publishes),
-                                plus 404.html, without draft banner or links to unreleased pages; refuses to build while
+                                plus 404.html and Apple's file for the invite links, without draft banner or links to unreleased pages; refuses to build while
                                 any of those pages has an undecided part. Writes release-files.txt.
 """
-import hashlib, html, pathlib, re, shutil, sys
+import hashlib, html, json, pathlib, re, shutil, sys
 
 # Paths relative to this file, so the build works wherever the folder lives.
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -20,9 +20,20 @@ MANIFEST = ROOT / "release-files.txt"
 # (domain verified on the GitHub account 2026-10-30, see planning/Domankoppling.md).
 DOMAIN = "duovo.app"
 
+# Apple reads this file to know that the app may open the invite links (universal links). The team id in front of the bundle
+# id is public in every app that uses links. Only the four invite addresses open the app; the rest stays in the browser.
+APP_ID = "2849SY5GB5.com.duovo.Duovo"
+AASA = ".well-known/apple-app-site-association"
+# What a release contains of the invite links (U11). Each step is its own decision by Lucas:
+#   "off"   nothing                                  (now)
+#   "test"  Apple's file and the pages for lists     (the test that a real link opens the app and shows its card)
+#   "live"  also the pages for trips                 (before an app with the links reaches anyone)
+INVITE_STAGE = "off"
+INVITE_PAGES = {"off": (), "test": ("join",), "live": ("join", "trip")}
+
 # The pages in the first public version. Privacy and support stay drafts until their basis is decided.
-RELEASE_PAGES = ("home",)
-BUILT_PAGES = RELEASE_PAGES if RELEASE else ("home", "privacy", "support")
+RELEASE_PAGES = ("home",) + INVITE_PAGES[INVITE_STAGE]
+BUILT_PAGES = RELEASE_PAGES if RELEASE else ("home", "join", "trip", "privacy", "support")
 
 
 def svg_current(path, cls=None):
@@ -43,8 +54,8 @@ TICK = '<svg aria-hidden="true" focusable="false" viewBox="0 0 12 12"><path d="M
 
 # Pages per language: key -> path below the site root. The language switch links each page to its counterpart.
 PATHS = {
-    "sv": {"home": "", "privacy": "integritet/", "support": "support/"},
-    "en": {"home": "en/", "privacy": "en/privacy/", "support": "en/support/"},
+    "sv": {"home": "", "join": "j/", "trip": "r/", "privacy": "integritet/", "support": "support/"},
+    "en": {"home": "en/", "join": "en/j/", "trip": "en/r/", "privacy": "en/privacy/", "support": "en/support/"},
 }
 
 UI = {
@@ -137,6 +148,80 @@ HOME = {
     ),
 }
 
+# ── Invite pages (U11) ─────────────────────────────────────────────────────
+# `note` changes with the app's release (LK-19): now, during external TestFlight (text decided in that plan) and in the App Store.
+# Same words as the app and its message (App/Duovo: Docs/Listor/Krav-Inbjudningslank-2026-12-14.md §4).
+
+INVITE = {
+    "sv": dict(
+        title={"join": "Du är inbjuden till en delad lista", "trip": "Du är inbjuden till en delad resa"},
+        description="Öppna inbjudan i Duovo.",
+        h1='Du är <span class="serif">inbjuden</span>',
+        lede={"join": "Någon vill dela en lista med dig i Duovo, en app för gemensamma listor.",
+              "trip": "Någon vill dela en resa med dig i Duovo, en app för gemensamma listor."},
+        code_label="Inbjudningskod", copy="Kopiera kod", copied="Kopierad",
+        missing="Koden finns i meddelandet du fick.",
+        how="Har du redan Duovo?",
+        steps=["Öppna Duovo och gå till Profil.", "Tryck på ”Gå med i lista”.", "Skriv koden."],
+        note="Duovo finns inte att ladda ner ännu."),
+    "en": dict(
+        title={"join": "You're invited to a shared list", "trip": "You're invited to a shared trip"},
+        description="Open the invite in Duovo.",
+        h1='You\'re <span class="serif">invited</span>',
+        lede={"join": "Someone wants to share a list with you in Duovo, an app for shared lists.",
+              "trip": "Someone wants to share a trip with you in Duovo, an app for shared lists."},
+        code_label="Invite code", copy="Copy code", copied="Copied",
+        missing="The code is in the message you got.",
+        how="Already have Duovo?",
+        steps=["Open Duovo and go to Profile.", "Tap “Join a list”.", "Enter the code."],
+        note="Duovo isn't available to download yet."),
+}
+
+# Reads the code after "#" (the app's rules: 31 characters, spaces and hyphens don't count), shows it and keeps it when the
+# language changes. Nothing is stored or sent. Without a valid code, or without JavaScript, the page shows the steps only.
+INVITE_SCRIPT = """
+  (function () {
+    var card = document.getElementById("invite-code"), boxes = document.getElementById("invite-boxes"),
+        missing = document.getElementById("invite-missing"), copy = document.getElementById("invite-copy"),
+        label = copy.querySelector("span"), status = document.getElementById("invite-status"), shown = "", timer;
+    function read() {
+      var raw = location.hash.slice(1);
+      try { raw = decodeURIComponent(raw); } catch (e) { raw = ""; }
+      var code = raw.length <= 32 ? raw.replace(/[\\s-]/g, "").toUpperCase() : "";
+      return /^[2-9A-HJKMNP-Z]{6}$/.test(code) ? code.slice(0, 3) + "-" + code.slice(3) : "";
+    }
+    function show() {
+      shown = read();
+      card.hidden = !shown;
+      missing.hidden = !!shown;
+      boxes.textContent = "";
+      boxes.setAttribute("aria-label", shown.split("").join(" "));
+      boxes.setAttribute("role", "img");
+      shown.split("").forEach(function (character) {
+        var box = document.createElement("span");
+        box.className = character === "-" ? "code-dash" : "code-box";
+        box.textContent = character === "-" ? "" : character;
+        boxes.appendChild(box);
+      });
+      document.querySelectorAll("a.lang").forEach(function (a) { a.href = a.href.split("#")[0] + (shown ? "#" + shown : ""); });
+    }
+    copy.addEventListener("click", function () {
+      navigator.clipboard.writeText(shown).then(function () {
+        label.textContent = status.textContent = COPIED;
+        clearTimeout(timer);
+        timer = setTimeout(function () { label.textContent = COPY; status.textContent = ""; }, 3000);
+      }, function () {
+        var range = document.createRange();
+        range.selectNodeContents(boxes);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+      });
+    });
+    addEventListener("hashchange", show);
+    show();
+  })();
+  """
+
 # ── Privacy and support drafts ─────────────────────────────────────────────
 # The draft texts live in drafts/pages.py, which is excluded in .gitignore so they never
 # reach the public repository. Drafts build them when the file exists; --release never needs them.
@@ -154,8 +239,8 @@ def load_drafts():
 
 DRAFTS = None if RELEASE else load_drafts()
 if not RELEASE and DRAFTS is None:
-    BUILT_PAGES = ("home",)
-    print("drafts/pages.py not found: building the start page only")
+    BUILT_PAGES = ("home", "join", "trip")
+    print("drafts/pages.py not found: building the pages without drafts")
 
 
 # ── Rendering ──────────────────────────────────────────────────────────────
@@ -192,12 +277,13 @@ def link(from_lang, from_key, to_lang, to_key):
     return rel(from_lang, from_key) + PATHS[to_lang][to_key] or "./"
 
 
-def layout(lang, key, title, description, body):
+def layout(lang, key, title, description, body, share=None, share_alt=None, head="", script=""):
     other = "en" if lang == "sv" else "sv"
     root = rel(lang, key)
     u = UI[lang]
     banner = "" if RELEASE else f'<div class="draft-banner" role="note">{u["draft"]}</div>\n  '
     switch = link(lang, key, other, key)
+    share, share_alt = share or f"duovo-{lang}", share_alt or SHARE_ALT[lang]
     nav = lambda k, label: (f'<a href="{link(lang, key, lang, k)}"' + (' aria-current="page"' if k == key else "") + f">{label}</a>")
     # Link only to pages this build contains; otherwise say they are on their way.
     if "privacy" in BUILT_PAGES:
@@ -222,16 +308,16 @@ def layout(lang, key, title, description, body):
   <meta property="og:url" content="https://{DOMAIN}/{PATHS[lang][key]}">
   <meta property="og:locale" content="{LOCALE[lang]}">
   <meta property="og:locale:alternate" content="{LOCALE[other]}">
-  <meta property="og:image" content="https://{DOMAIN}/assets/share/duovo-{lang}.png">
+  <meta property="og:image" content="https://{DOMAIN}/assets/share/{share}.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{SHARE_ALT[lang]}">
+  <meta property="og:image:alt" content="{share_alt}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{root}assets/img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{root}assets/share/apple-touch-icon.png">
   <link rel="preload" href="{root}assets/fonts/Onest-Variable.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="{root}assets/site.css">
+  <link rel="stylesheet" href="{root}assets/site.css">{head}
 </head>
 <body>
   {banner}<header class="site-header">
@@ -251,7 +337,7 @@ def layout(lang, key, title, description, body):
       {footer_middle}
       <a class="lang" href="{switch}" hreflang="{other}" lang="{other}">{u['other_label']}</a>
     </div>
-  </footer>
+  </footer>{script}
 </body>
 </html>
 """
@@ -334,6 +420,36 @@ def home(lang):
       </div>
     </section>"""
     return layout(lang, "home", t["title"], t["description"], body)
+
+
+def invite(lang, key):
+    """The page behind an invite link (U11, LK-17-LK-21), for whoever opens it without the app. The code is after the "#",
+    which the browser never sends, so this is a plain page: it can't know whether the code is valid or the list's name."""
+    t = INVITE[lang]
+    steps = "\n".join(f"          <li>{s}</li>" for s in t["steps"])
+    body = f"""    <section class="invite" aria-labelledby="invite-title">
+      <div class="wrap">
+        <h1 id="invite-title">{t['h1']}</h1>
+        <p class="lede">{t['lede'][key]}</p>
+        <p class="note">{t['note']}</p>
+
+        <div class="invite-card" id="invite-code" hidden>
+          <h2 class="section-label">{t['code_label']}</h2>
+          <p class="code-boxes" id="invite-boxes"></p>
+          <button class="button" id="invite-copy" type="button">{icon('Copy')}<span>{t['copy']}</span></button>
+          <p class="visually-hidden" id="invite-status" role="status"></p>
+        </div>
+        <p class="invite-missing" id="invite-missing">{t['missing']}</p>
+
+        <h2 class="invite-how">{t['how']}</h2>
+        <ol class="invite-steps">
+{steps}
+        </ol>
+      </div>
+    </section>"""
+    return layout(lang, key, t["title"][key], t["description"], body, share=f"invite-{key}-{lang}", share_alt=t["title"][key],
+                  head='\n  <meta name="robots" content="noindex">\n  <meta name="referrer" content="no-referrer">',
+                  script="\n  <script>" + INVITE_SCRIPT.replace("COPIED", json.dumps(t["copied"])).replace("COPY", json.dumps(t["copy"])) + "</script>")
 
 
 def privacy(lang):
@@ -431,7 +547,7 @@ def not_found():
 """
 
 
-RENDER = {"home": home, "privacy": privacy, "support": support}
+RENDER = {"home": home, "join": lambda lang: invite(lang, "join"), "trip": lambda lang: invite(lang, "trip"), "privacy": privacy, "support": support}
 pages = {}
 for lang in ("sv", "en"):
     for key in BUILT_PAGES:
@@ -456,6 +572,12 @@ for path, text in pages.items():
     target.write_text(text)
 if RELEASE:
     (OUT / "404.html").write_text(not_found())
+# Made by every build that has an invite page, since the output folder is emptied first. The "#" part is the code, so a link without one also opens.
+if "join" in BUILT_PAGES:
+    (OUT / AASA).parent.mkdir(exist_ok=True)
+    (OUT / AASA).write_text(json.dumps({"applinks": {"details": [{"appIDs": [APP_ID], "components": [
+        {"/": "/" + PATHS[lang][key]} for lang in ("sv", "en") for key in ("join", "trip")]
+        + [{"/": "/" + PATHS[lang][key].rstrip("/")} for lang in ("sv", "en") for key in ("join", "trip")]}]}}, indent=2) + "\n")
 shutil.copytree(ASSETS, OUT / "assets", ignore=shutil.ignore_patterns(".DS_Store"))
 (OUT / "assets/img").mkdir(exist_ok=True)
 (OUT / "assets/img/icon.svg").write_text(favicon())
