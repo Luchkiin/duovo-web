@@ -197,11 +197,15 @@ INVITE_SCRIPT = """
       boxes.textContent = "";
       boxes.setAttribute("aria-label", shown.split("").join(" "));
       boxes.setAttribute("role", "img");
-      shown.split("").forEach(function (character) {
-        var box = document.createElement("span");
-        box.className = character === "-" ? "code-dash" : "code-box";
-        box.textContent = character === "-" ? "" : character;
-        boxes.appendChild(box);
+      shown.split("-").forEach(function (part, index) {
+        if (index) { boxes.appendChild(document.createElement("span")).className = "code-dash"; }
+        var half = boxes.appendChild(document.createElement("span"));
+        half.className = "code-half";
+        part.split("").forEach(function (character) {
+          var box = half.appendChild(document.createElement("span"));
+          box.className = "code-box";
+          box.textContent = character;
+        });
       });
       document.querySelectorAll("a.lang").forEach(function (a) { a.href = a.href.split("#")[0] + (shown ? "#" + shown : ""); });
     }
@@ -433,7 +437,7 @@ def invite(lang, key):
         <p class="lede">{t['lede'][key]}</p>
         <p class="note">{t['note']}</p>
 
-        <div class="invite-card" id="invite-code" hidden>
+        <div class="invite-card{' invite-card--trip' if key == "trip" else ''}" id="invite-code" hidden>
           <h2 class="section-label">{t['code_label']}</h2>
           <p class="code-boxes" id="invite-boxes"></p>
           <button class="button" id="invite-copy" type="button">{icon('Copy')}<span>{t['copy']}</span></button>
@@ -442,7 +446,7 @@ def invite(lang, key):
         <p class="invite-missing" id="invite-missing">{t['missing']}</p>
 
         <h2 class="invite-how">{t['how']}</h2>
-        <ol class="invite-steps">
+        <ol class="invite-steps" role="list">
 {steps}
         </ol>
       </div>

@@ -79,7 +79,7 @@ INVITE = {("join", "sv"): ("j/", 'Du är <span class="serif">inbjuden</span> til
           ("trip", "en"): ("en/r/", 'You\'re <span class="serif">invited</span> to a shared trip')}
 for (key, lang), (path, headline) in INVITE.items():
     logo = one(r'<a class="logo".*?</a>', (DOCS / path / "index.html").read_text())
-    name, tint = ("Share", "sage") if key == "join" else ("Itinerary", "sky")
+    name, tint = ("Share", "sage") if key == "join" else ("Signpost", "sky")
     icon = (ROOT / f"source/icons/{name}.svg").read_text().replace('"black"', '"currentColor"')
     shoot(f"invite-{key}-{lang}.png", 1200, 630, f"""<!doctype html><html lang="{lang}"><meta charset="utf-8">
 <link rel="stylesheet" href="{(DOCS / 'assets/site.css').as_uri()}"><style>{INVITE_CSS}</style>

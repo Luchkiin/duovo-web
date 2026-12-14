@@ -382,11 +382,16 @@ h1 .serif { font-size: 1.12em; line-height: 0.9; }
   background: linear-gradient(120deg, var(--sage-soft), var(--bg-2));
 }
 .invite-card .section-label { margin: 0 0 8px; font-size: 0.75rem; color: var(--ink-2); }
-.code-boxes { display: flex; align-items: center; gap: clamp(4px, 1.6vw, 8px); margin: 0 0 20px; }
+.invite-card--trip { background: linear-gradient(120deg, var(--sky-soft), var(--bg-2)); }
+/* Tre och tre: med stor text hamnar andra halvan på en egen rad, som i appen. */
+.code-boxes, .code-half { display: flex; align-items: center; gap: clamp(4px, 1.6vw, 8px); }
+.code-boxes { flex-wrap: wrap; margin: 0 0 20px; }
+.code-boxes:empty { margin: 0; }
+.code-half { flex: 1 1 6rem; max-width: max(184px, 8rem); }
 .code-box {
   flex: 1 1 0;
   min-width: 0;
-  max-width: 56px;
+  max-width: max(56px, 2.5rem);
   padding: 10px 0;
   border: 1px solid var(--line);
   border-radius: 12px;
