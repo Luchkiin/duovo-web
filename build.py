@@ -578,7 +578,9 @@ if "join" in BUILT_PAGES:
     (OUT / AASA).write_text(json.dumps({"applinks": {"details": [{"appIDs": [APP_ID], "components": [
         {"/": "/" + PATHS[lang][key]} for lang in ("sv", "en") for key in ("join", "trip")]
         + [{"/": "/" + PATHS[lang][key].rstrip("/")} for lang in ("sv", "en") for key in ("join", "trip")]}]}}, indent=2) + "\n")
-shutil.copytree(ASSETS, OUT / "assets", ignore=shutil.ignore_patterns(".DS_Store"))
+# The cards of invite pages this build leaves out stay out too: nothing of them is published before its own decision.
+left_out = [f"invite-{key}-*" for key in ("join", "trip") if key not in BUILT_PAGES]
+shutil.copytree(ASSETS, OUT / "assets", ignore=shutil.ignore_patterns(".DS_Store", *left_out))
 (OUT / "assets/img").mkdir(exist_ok=True)
 (OUT / "assets/img/icon.svg").write_text(favicon())
 
