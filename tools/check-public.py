@@ -88,6 +88,10 @@ if present or AASA.exists():
     for address in sorted(present):
         if 'name="robots" content="noindex"' not in (DOCS / address.strip("/") / "index.html").read_text():
             failures.append(f"invite page open to search engines: {address}")
+for card in sorted(DOCS.glob("assets/share/invite-*")):
+    name = card.stem.split("-")   # invite-join-sv
+    if ("/en" if name[-1] == "en" else "") + {"join": "/j/", "trip": "/r/"}.get(name[1], "?") not in present:
+        failures.append(f"card of an invite page that isn't published: {card.name}")
 
 print(f"GitHub Pages would publish {len(actual)} files from docs/ (exact list with SHA-256 in release-files.txt):")
 for path, (_, size) in actual.items():
