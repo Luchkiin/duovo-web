@@ -530,3 +530,78 @@ mark.todo::before { content: "⚑ "; }
 .cond strong { color: var(--ink); }
 .cond-label { font-weight: 600; }
 .cond-label::before { content: "⚑ "; }
+
+/* ── Rörelse ──────────────────────────────────
+   Samma värden som appens DuovoMotion (DESIGN_SYSTEM.md → Motion): state 0,18 s, sheet 0,24 s,
+   press 0,09 s och skala 0,985, appear = tona in + skala 0,97, progress 0,3 s.
+   Allt ligger under main, så att länkbilderna (tools/share-images.py) ritas stilla.
+   Med "Reducera rörelse" bara toning, och stapeln hoppar (R7, PA-1). Inget går i slinga. */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --state: 0.18s;
+  --sheet: 0.24s;
+  --press: 0.09s;
+}
+
+.lang, .button, .footer-nav a {
+  transition: background-color var(--state) ease-out, color var(--state) ease-out, transform var(--press) ease-out;
+}
+.lang:active, .button:active { transform: scale(0.985); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: texten glider upp en i taget, sedan korten. */
+  main .hero .wrap > div > * { animation: rise 0.5s var(--ease-out) both; }
+  main .hero .status { animation-delay: 0.05s; }
+  main .hero h1 { animation-delay: 0.12s; }
+  main .hero .lede { animation-delay: 0.2s; }
+  main .hero .note { animation-delay: 0.28s; }
+
+  main .card { animation: appear 0.6s var(--ease-out) both; }
+  main .card--grocery { --tilt: -1.5deg; animation-delay: 0.3s; }
+  main .card--packing { --tilt: 2deg; animation-delay: 0.45s; }
+
+  /* Bocka av: rutan fylls och bocken ritas, som när man bockar av i appen. */
+  main .card .is-done .box { animation: fill var(--state) ease-out both; }
+  main .card .is-done .box path { stroke-dasharray: 10; animation: tick var(--sheet) ease-out both; }
+  main .card .is-done .label { animation: done var(--state) ease-out both; }
+  main .card--grocery li:nth-child(1) * { animation-delay: 0.95s; }
+  main .card--grocery li:nth-child(2) * { animation-delay: 1.25s; }
+  main .card--packing li.is-done * { animation-delay: 1.1s; }
+  main .progress-bar span { animation: grow 0.6s ease-in-out 1s both; }
+  main .chip--added { animation: appear var(--sheet) var(--ease-out) 1.6s both; }
+
+  /* Korten rätar upp sig lite när man pekar på dem (bara med mus). */
+  @media (hover: hover) and (min-width: 641px) {
+    main .card { transition: transform var(--sheet) var(--ease-out), box-shadow var(--sheet) ease-out; }
+    main .cards:hover .card { animation: none; }
+    main .card--grocery:hover { transform: rotate(-0.5deg) translateY(-4px); box-shadow: var(--shadow-3); }
+    main .card--packing:hover { transform: rotate(1deg) translateY(-4px); box-shadow: var(--shadow-3); }
+  }
+
+  /* Funktioner och statusrutan tonar in när de rullas fram (där webbläsaren kan; annars syns de direkt). */
+  @supports (animation-timeline: view()) {
+    main .feature, main .status-card {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+
+  /* Inbjudan: kodkortet och rutorna. */
+  main .invite-card:not([hidden]) { animation: appear 0.4s var(--ease-out) both; }
+  main .code-box { animation: rise var(--sheet) var(--ease-out) both; }
+  main .code-half:last-child .code-box { animation-delay: 0.12s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main .hero .wrap > div > *, main .card, main .invite-card:not([hidden]) { animation: fade var(--state) ease-out both; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes appear { from { opacity: 0; transform: rotate(var(--tilt, 0deg)) scale(0.97) translateY(8px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fill { from { background-color: transparent; border-color: var(--line-2); } }
+@keyframes tick { from { stroke-dashoffset: 10; } to { stroke-dashoffset: 0; } }
+@keyframes done { from { color: var(--ink); text-decoration-color: transparent; } }
+@keyframes grow { from { width: 0; } }

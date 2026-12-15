@@ -15,7 +15,7 @@ fcec7e4e8afcbcac1307aab4ed9c15696ba3b81598ada2b03ce4682251ebfd0b    17350  asset
 36c8eb60d9edd095a0658f8eb724fea4973193df6d9fe9b9cbd9aa0919afc003    93642  assets/share/duovo-sv.png
 8f515548b93ffa8535f251ae817d86668455e82ff4a613760da8c48e4a7be558    39440  assets/share/invite-join-en.png
 b2e3a59bd554e0ad340e2834c5ab8454bedb391d112d6cd412b1ba403fe99801    41963  assets/share/invite-join-sv.png
-d04d02b79cc9510fc98ed75a9f267f98087f77965cb945d8c8a69e9f4f3b5ef8    15430  assets/site.css
+7432b295503db0e52b79a67019dfab539b7b2d26028cb40e08a37c2c1f872b94    19243  assets/site.css
 c29b6e68c4bdb3edcd575d80c250accc40355049b266efab43d89befd88e83e1    30028  en/index.html
 3fc3431928590d50cf157f8f3080aeda56e840a6f6a6cfbb565bd8b88508db1b    11344  en/j/index.html
 8c5ec6b616ca24237b9e23dd433da62511228ada8026cdaa6d280da7cf0ebc67     7801  en/support/index.html
