@@ -28,7 +28,7 @@ AASA = ".well-known/apple-app-site-association"
 #   "off"   nothing                                  (now)
 #   "test"  Apple's file and the pages for lists     (the test that a real link opens the app and shows its card)
 #   "live"  also the pages for trips                 (before an app with the links reaches anyone)
-INVITE_STAGE = "off"
+INVITE_STAGE = "test"
 INVITE_PAGES = {"off": (), "test": ("join",), "live": ("join", "trip")}
 
 # The pages in the first public version. Privacy and support stay drafts until their basis is decided.
