@@ -35,7 +35,7 @@ INVITE_PAGES = {"off": (), "test": ("join",), "live": ("join", "trip")}
 #   "off"      neither                                   (now)
 #   "support"  the support page; it has no undecided parts, and its link to the privacy page is left out
 #   "live"     both; needs the final privacy text in legal.py (decision 1.9: after duovo-prod and a tested account deletion)
-LEGAL_STAGE = "off"
+LEGAL_STAGE = "support"
 LEGAL_PAGES = {"off": (), "support": ("support",), "live": ("privacy", "support")}
 
 # The pages in the public version.
