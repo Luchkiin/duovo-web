@@ -38,7 +38,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 | `drafts/pages.py` | Utkastet till integritet. **Lokalt, utesluten i `.gitignore`.** Flyttas till `legal.py` när alla delar är beslutade och provade. `--release` läser den aldrig |
 | `assets/` | Källfiler som kopieras in i bygget: `site.css` (appens färger, ljust och mörkt efter enhetens inställning), typsnitten Onest och Instrument Serif med sina OFL-licenser, mejllogotyperna i `email/`, och bilderna för länkar och hemskärmsikonen i `share/` |
 | `source/` | Kopior av Figma-exporterna (logotyp, symbol, appikon, ikoner), se `source/README.md` |
-| `docs/` | **Byggd.** Det GitHub Pages ska publicera, inklusive `CNAME` med domänen (`DOMAIN` i `build.py`). Redigeras inte för hand |
+| `docs/` | **Byggd.** Det GitHub Pages ska publicera, inklusive `CNAME` med domänen (`DOMAIN` i `build.py`) och `sitemap.xml` och `robots.txt` för sökmotorer. Redigeras inte för hand |
 | `release-files.txt` | **Byggd.** Exakt lista över filerna i `docs/`, med storlek och SHA-256 |
 | `preview/` | **Byggd.** Utkast av alla sidor med gula markeringar. Utesluten i `.gitignore` |
 | `tools/` | `check-public.py` (publiceringskontroll), `share-images.py` (gör bilderna som visas när en länk delas, och hemskärmsikonen), `email-logo.swift` (gör mejllogotyperna), `email-logo-preview.html` (logotyperna mot olika bakgrunder) |

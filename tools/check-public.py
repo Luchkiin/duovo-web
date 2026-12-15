@@ -94,6 +94,19 @@ for card in sorted(DOCS.glob("assets/share/invite-*")):
     if ("/en" if name[-1] == "en" else "") + {"join": "/j/", "trip": "/r/"}.get(name[1], "?") not in present:
         failures.append(f"card of an invite page that isn't published: {card.name}")
 
+# 6. Sitemap and robots.txt: the sitemap lists exactly the published pages that search engines may index.
+sitemap = DOCS / "sitemap.xml"
+if not sitemap.is_file() or not (DOCS / "robots.txt").is_file():
+    failures.append("sitemap.xml or robots.txt is missing")
+else:
+    listed = set(re.findall(r"<loc>https://duovo\.app/([^<]*)</loc>", sitemap.read_text()))
+    indexable = {str(p.parent.relative_to(DOCS)).replace(".", "") + ("/" if p.parent != DOCS else "") for p in DOCS.rglob("index.html")
+                 if 'name="robots" content="noindex"' not in p.read_text()}
+    if listed != indexable:
+        failures.append(f"sitemap.xml lists {sorted(listed)}, but the indexable pages are {sorted(indexable)}")
+    if "Sitemap: https://duovo.app/sitemap.xml" not in (DOCS / "robots.txt").read_text():
+        failures.append("robots.txt doesn't point to the sitemap")
+
 print(f"GitHub Pages would publish {len(actual)} files from docs/ (exact list with SHA-256 in release-files.txt):")
 for path, (_, size) in actual.items():
     print(f"  {path}  {size} B")

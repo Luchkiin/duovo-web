@@ -605,6 +605,13 @@ shutil.copytree(ASSETS, OUT / "assets", ignore=shutil.ignore_patterns(".DS_Store
 
 if RELEASE:
     (OUT / "CNAME").write_text(DOMAIN + "\n")
+    # For search engines: every page they may index, each with its other language. Invite pages carry noindex and stay out.
+    indexed = [k for k in BUILT_PAGES if k not in ("join", "trip")]
+    alt = lambda k: "".join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="https://{DOMAIN}/{PATHS[l][k]}"/>' for l in ("sv", "en"))
+    urls = "".join(f"\n  <url>\n    <loc>https://{DOMAIN}/{PATHS[lang][k]}</loc>{alt(k)}\n  </url>" for k in indexed for lang in ("sv", "en"))
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                                     f'xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}\n</urlset>\n')
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: https://{DOMAIN}/sitemap.xml\n")
     files = sorted(p for p in OUT.rglob("*") if p.is_file())
     lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.stat().st_size:>7}  {p.relative_to(OUT)}" for p in files]
     MANIFEST.write_text("# Files in docs/ that GitHub Pages would publish (sha256, bytes, path). Written by build.py --release.\n"
