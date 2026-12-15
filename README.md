@@ -34,7 +34,8 @@ python3 -m http.server 8765 --bind 127.0.0.1
 | Mapp/fil | Vad |
 |---|---|
 | `build.py` | Startsidans texter på båda språken och mallen för sidorna. `RELEASE_PAGES` bestämmer vad som publiceras |
-| `drafts/pages.py` | Utkasten till integritet och support. **Lokalt, utesluten i `.gitignore`.** Utan filen bygger `build.py` bara startsidan, och `--release` behöver den aldrig |
+| `legal.py` | Färdig text till supportsidan (och integritetssidan när den är färdig). **Publik i repot**, så `check-public.py` underkänner utkastmarkeringar här. `LEGAL_STAGE` i `build.py` (`off`, `support`, `live`) bestämmer vad som publiceras |
+| `drafts/pages.py` | Utkastet till integritet. **Lokalt, utesluten i `.gitignore`.** Flyttas till `legal.py` när alla delar är beslutade och provade. `--release` läser den aldrig |
 | `assets/` | Källfiler som kopieras in i bygget: `site.css` (appens färger, ljust och mörkt efter enhetens inställning), typsnitten Onest och Instrument Serif med sina OFL-licenser, mejllogotyperna i `email/`, och bilderna för länkar och hemskärmsikonen i `share/` |
 | `source/` | Kopior av Figma-exporterna (logotyp, symbol, appikon, ikoner), se `source/README.md` |
 | `docs/` | **Byggd.** Det GitHub Pages ska publicera, inklusive `CNAME` med domänen (`DOMAIN` i `build.py`). Redigeras inte för hand |

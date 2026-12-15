@@ -7,7 +7,8 @@
 2. Every page in docs/ is free of draft content (banner, highlights, unresolved [[...]] / {{...}}).
 3. Every local link and asset reference in docs/ points to a file inside docs/ (no links to unreleased pages).
 4. If the folder is a Git repository: every tracked file is on the allow list, and nothing internal
-   (preview/, drafts/, planning/, REVIEW.md, the Google profile picture, config, logs) is tracked.
+   (preview/, drafts/, planning/, REVIEW.md, the Google profile picture, config, logs) is tracked,
+   and legal.py (tracked, public) has no undecided parts.
    In a public repository every tracked file is public, including its history.
 5. If there is an invite page, Apple's file is there too, is valid JSON and names one app and exactly the invite addresses.
    A build without it would silently stop the links from opening the app.
@@ -21,7 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 MANIFEST = ROOT / "release-files.txt"
 DRAFT_SIGNS = ['class="todo"', 'class="cond"', 'class="draft-banner"', "[[", "{{"]
-ALLOWED = ("docs/", "assets/", "source/", "tools/", "build.py", "README.md", ".gitignore", "release-files.txt")
+ALLOWED = ("docs/", "assets/", "source/", "tools/", "build.py", "legal.py", "README.md", ".gitignore", "release-files.txt")
 FORBIDDEN = ("preview/", "drafts/", "planning/", "REVIEW.md", "duovo-google-profil", "SupabaseConfig", ".env", ".log", ".xcresult")
 
 failures = []
@@ -98,6 +99,10 @@ for path, (_, size) in actual.items():
     print(f"  {path}  {size} B")
 
 # 4. tracked files
+# legal.py holds only finished text: it is public in the repository even while its pages aren't released.
+legal_py = ROOT / "legal.py"
+if legal_py.exists() and re.search(r"\[\[|\{\{(launch|verify)\|", legal_py.read_text()):
+    failures.append("legal.py has undecided parts ([[...]] or {{...}}); they belong in drafts/pages.py")
 git = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True)
 # Only a repository rooted at this folder counts; a parent repository would list other files.
 top = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--show-toplevel"], capture_output=True, text=True)

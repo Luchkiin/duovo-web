@@ -31,8 +31,15 @@ AASA = ".well-known/apple-app-site-association"
 INVITE_STAGE = "test"
 INVITE_PAGES = {"off": (), "test": ("join",), "live": ("join", "trip")}
 
-# The pages in the first public version. Privacy and support stay drafts until their basis is decided.
-RELEASE_PAGES = ("home",) + INVITE_PAGES[INVITE_STAGE]
+# Support and privacy (L6). Each step needs Lucas's yes, since a push to main publishes it:
+#   "off"      neither                                   (now)
+#   "support"  the support page; it has no undecided parts, and its link to the privacy page is left out
+#   "live"     both; needs the final privacy text in legal.py (decision 1.9: after duovo-prod and a tested account deletion)
+LEGAL_STAGE = "off"
+LEGAL_PAGES = {"off": (), "support": ("support",), "live": ("privacy", "support")}
+
+# The pages in the public version.
+RELEASE_PAGES = ("home",) + INVITE_PAGES[INVITE_STAGE] + LEGAL_PAGES[LEGAL_STAGE]
 BUILT_PAGES = RELEASE_PAGES if RELEASE else ("home", "join", "trip", "privacy", "support")
 
 
@@ -226,9 +233,10 @@ INVITE_SCRIPT = """
   })();
   """
 
-# ── Privacy and support drafts ─────────────────────────────────────────────
-# The draft texts live in drafts/pages.py, which is excluded in .gitignore so they never
-# reach the public repository. Drafts build them when the file exists; --release never needs them.
+# ── Privacy and support texts ──────────────────────────────────────────────
+# Finished texts live in legal.py (in the repository). The privacy text stays in drafts/pages.py, which is excluded in
+# .gitignore, until it is final. Drafts build it when the file exists; --release only ever reads legal.py.
+import legal
 
 def load_drafts():
     path = ROOT / "drafts" / "pages.py"
@@ -242,9 +250,13 @@ def load_drafts():
 
 
 DRAFTS = None if RELEASE else load_drafts()
-if not RELEASE and DRAFTS is None:
-    BUILT_PAGES = ("home", "join", "trip")
-    print("drafts/pages.py not found: building the pages without drafts")
+PRIVACY_TEXT = legal.PRIVACY or (DRAFTS.PRIVACY if DRAFTS else None)
+if "privacy" in BUILT_PAGES and PRIVACY_TEXT is None:
+    if RELEASE:
+        print("Not built: LEGAL_STAGE is live, but the privacy text isn't in legal.py yet")
+        sys.exit(1)
+    BUILT_PAGES = tuple(k for k in BUILT_PAGES if k != "privacy")
+    print("drafts/pages.py not found: building without the privacy page")
 
 
 # ── Rendering ──────────────────────────────────────────────────────────────
@@ -290,8 +302,9 @@ def layout(lang, key, title, description, body, share=None, share_alt=None, head
     share, share_alt = share or f"duovo-{lang}", share_alt or SHARE_ALT[lang]
     nav = lambda k, label: (f'<a href="{link(lang, key, lang, k)}"' + (' aria-current="page"' if k == key else "") + f">{label}</a>")
     # Link only to pages this build contains; otherwise say they are on their way.
-    if "privacy" in BUILT_PAGES:
-        footer_middle = f'<nav class="footer-nav" aria-label="Duovo">{nav("privacy", u["privacy"])}{nav("support", u["support"])}</nav>'
+    if "support" in BUILT_PAGES:
+        footer_middle = (f'<nav class="footer-nav" aria-label="Duovo">' + (nav("privacy", u["privacy"]) if "privacy" in BUILT_PAGES else "")
+                         + f'{nav("support", u["support"])}</nav>')
     else:
         footer_middle = f'<p>{u["coming"]}</p>'
     return f"""<!doctype html>
@@ -457,7 +470,7 @@ def invite(lang, key):
 
 
 def privacy(lang):
-    t = DRAFTS.PRIVACY[lang]
+    t = PRIVACY_TEXT[lang]
     where = f"{lang}/privacy"
     secs = "\n".join(
         f"""        <section>
@@ -476,14 +489,16 @@ def privacy(lang):
 
 
 def support(lang):
-    t = DRAFTS.SUPPORT[lang]
+    t = legal.SUPPORT[lang]
     where = f"{lang}/support"
     privacy_link = link(lang, "support", lang, "privacy")
+    # The sentence that links to the privacy page is left out while that page isn't built.
+    more = lambda m: (" " + m.format(privacy=privacy_link)) if m and "privacy" in BUILT_PAGES else ""
     faq = "\n".join(
         f"""          <div class="faq-item">
             <h3>{q}</h3>
-            <p>{a.format(privacy=privacy_link)}</p>
-          </div>""" for q, a in t["faq"])
+            <p>{a}{more(m)}</p>
+          </div>""" for q, a, m in t["faq"])
     body = f"""    <article class="prose">
       <div class="wrap">
         <h1>{t['h1']}</h1>
